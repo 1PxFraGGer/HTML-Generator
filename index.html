@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VGU Content → HTML Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --border: #e2e0d8;
+    --accent: #1a3cff;
+    --accent-light: #eef0ff;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --success: #0d6e4a;
+    --success-bg: #e6f4ee;
+    --tag-bg: #1a1a1a;
+    --tag-text: #f4f3ef;
+    --radius: 12px;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Sora', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--text);
+    color: #f4f3ef;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-dot {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+  .header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: #888;
+    font-family: var(--mono);
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 57px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    position: sticky;
+    top: 57px;
+    height: calc(100vh - 57px);
+    overflow-y: auto;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 20px 10px;
+  }
+  .page-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 20px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    text-align: left;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .page-btn:hover { background: var(--bg); color: var(--text); }
+  .page-btn.active {
+    background: var(--accent-light);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+  .page-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: inherit;
+    opacity: 0.6;
+    min-width: 18px;
+  }
+
+  /* MAIN */
+  .main {
+    padding: 32px;
+    max-width: 860px;
+  }
+
+  .page-header {
+    margin-bottom: 28px;
+  }
+  .page-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .page-header p {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  /* SECTION CARD */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .section-title {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title span {
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+  .section-body { padding: 18px; }
+
+  /* FIELD */
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .field label em {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    margin-left: 6px;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    resize: vertical;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    line-height: 1.6;
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(26,60,255,0.08);
+    background: #fff;
+  }
+  .field textarea { min-height: 80px; }
+  .field textarea.tall { min-height: 120px; }
+  .field textarea.short { min-height: 55px; }
+
+  /* TABLE EDITOR */
+  .table-editor { overflow-x: auto; }
+  .table-editor table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .table-editor th {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .table-editor td {
+    border: 1px solid var(--border);
+    padding: 0;
+  }
+  .table-editor td input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 8px 10px;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--text);
+  }
+  .table-editor td input:focus {
+    outline: none;
+    background: var(--accent-light);
+  }
+  .table-editor tr:hover td { background: #fafafa; }
+  .table-editor tr:hover td input { background: transparent; }
+
+  .table-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn-small {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .btn-small:hover { background: var(--bg); border-color: #ccc; }
+  .btn-small.danger { color: #c0392b; border-color: #f5c6c6; }
+  .btn-small.danger:hover { background: #fef2f2; }
+
+  /* FAQ EDITOR */
+  .faq-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .faq-item-header {
+    background: var(--bg);
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .faq-item-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .faq-item-body input, .faq-item-body textarea {
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    resize: vertical;
+  }
+  .faq-item-body textarea { min-height: 65px; }
+  .faq-item-body input:focus, .faq-item-body textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(26,60,255,0.08);
+  }
+
+  /* GENERATE BAR */
+  .generate-bar {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    bottom: 0;
+  }
+  .btn-generate {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 28px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    letter-spacing: -0.01em;
+    transition: all 0.15s;
+  }
+  .btn-generate:hover { background: #0028d4; transform: translateY(-1px); }
+  .btn-generate:active { transform: translateY(0); }
+  .generate-hint {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  /* OUTPUT */
+  .output-section {
+    margin-top: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: none;
+  }
+  .output-section.visible { display: block; }
+  .output-header {
+    background: #1a1a1a;
+    color: #f4f3ef;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+  .output-header-left { display: flex; align-items: center; gap: 8px; }
+  .output-dots { display: flex; gap: 5px; }
+  .output-dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .output-dots .r { background: #ff5f57; }
+  .output-dots .y { background: #febc2e; }
+  .output-dots .g { background: #28c840; }
+  .btn-copy {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 6px;
+    border: 1px solid #444;
+    background: transparent;
+    color: #f4f3ef;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-copy:hover { background: #333; }
+  .btn-copy.copied { background: var(--success); border-color: var(--success); }
+  .output-code {
+    padding: 20px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: #2d2d2d;
+    background: #fafafa;
+    max-height: 420px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* PAGE VISIBILITY */
+  .page-content { display: none; }
+  .page-content.active { display: block; }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; display: flex; flex-wrap: wrap; gap: 4px; padding: 12px; border-right: none; border-bottom: 1px solid var(--border); }
+    .sidebar-label { display: none; }
+    .page-btn { width: auto; padding: 7px 12px; border-radius: 6px; border-left: none; font-size: 11px; }
+    .page-btn.active { border-left: none; border-bottom: 2px solid var(--accent); }
+    .main { padding: 20px 16px; }
+    .generate-bar { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <div class="header-dot"></div>
+    <div>
+      <h1>VGU Content → HTML</h1>
+    </div>
+  </div>
+  <div class="header-sub">9 pages · paste content · copy HTML</div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-label">Pages</div>
+    <button class="page-btn active" onclick="switchPage('introduction')"><span class="page-num">01</span> Introduction</button>
+    <button class="page-btn" onclick="switchPage('highlights')"><span class="page-num">02</span> Highlights</button>
+    <button class="page-btn" onclick="switchPage('admission')"><span class="page-num">03</span> Admission</button>
+    <button class="page-btn" onclick="switchPage('courses')"><span class="page-num">04</span> Courses</button>
+    <button class="page-btn" onclick="switchPage('campus')"><span class="page-num">05</span> Campus</button>
+    <button class="page-btn" onclick="switchPage('scholarship')"><span class="page-num">06</span> Scholarship</button>
+    <button class="page-btn" onclick="switchPage('placement')"><span class="page-num">07</span> Placement</button>
+    <button class="page-btn" onclick="switchPage('cutoff')"><span class="page-num">08</span> Cut Off</button>
+    <button class="page-btn" onclick="switchPage('faqs')"><span class="page-num">09</span> FAQs</button>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div style="display:flex;flex-direction:column;">
+  <div class="main">
+
+    <!-- ======================== PAGE 1: INTRODUCTION ======================== -->
+    <div class="page-content active" id="page-introduction">
+      <div class="page-header">
+        <h2>Introduction Page</h2>
+        <p>University name · About section · Rankings · Overview sub-sections</p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Page Title <span>h2</span></div>
+        <div class="section-body">
+          <div class="field">
+            <label>Page Title <em>e.g. Vivekananda Global University - Introduction</em></label>
+            <input type="text" id="intro_title" value="Vivekananda Global University - Introduction">
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">About Section <span>paragraphs + rankings</span></div>
+        <div class="section-body">
+          <div class="field">
+            <label>About Paragraph 1</label>
+            <textarea class="tall" id="intro_about_p1">Vivekananda Global University is a privately established university that was started in 2012 and is located at Jaipur-Delhi Highway, Jaipur, Rajasthan. VGU is a recognized institution that focuses more on skills based education that is practical, especially in the sphere of engineering, management, law, design, computer applications, agriculture, sciences and humanities.</textarea>
+          </div>
+          <div class="field">
+            <label>About Paragraph 2</label>
+            <textarea class="tall" id="intro_about_p2">VGU has gained a lot of publicity on its college grades and professional success. The university is NAAC A + accredited with courses being accepted by AICTE, BCI, ICAR, PCI and Council of Architecture. VGU has led the array of placement with as much as 18 or 20 LPA particularly in the courses that are technology oriented.</textarea>
+          </div>
+          <div class="field">
+            <label>Rankings Intro Bold Line <em>bold text before the list</em></label>
+            <input type="text" id="intro_rankings_intro" value="Its standings in the national and international organizations are reflected in the following rating:">
+          </div>
+          <div class="field">
+            <label>Rankings List <em>one per line, format: Label: Value</em></label>
+            <textarea id="intro_rankings" style="min-height:150px;font-family:var(--mono);font-size:12px;">QS World University Rankings Asia 2026: 666 in Asia.
+QS Asia University Rankings 2025: ranking 681-700.
+QS Asia (India): 95th in Indian universities.
+Indian Institute Ranking Framework (IIRF) 2025: 58 (Private Universities in India)
+ICARE, Rajasthan: 4th among 252 private universities in the state of Rajasthan, ranking.
+Career360 The best young universities: India 33.</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Overview — Admission Sub-section <span>h4 + paragraph + list</span></div>
+        <div class="section-body">
+          <div class="field"><label>Admission Paragraph</label><textarea id="intro_adm_p">Vivekananda Global University conducts admissions through a structured process that combines academic merit and program-specific entrance examinations. The university offers undergraduate, postgraduate, and doctoral programs across multiple disciplines, with eligibility criteria and selection methods varying by course. Admissions are spread across multiple rounds, giving applicants flexibility in applying throughout the admission cycle.</textarea></div>
+          <div class="field"><label>Admission Facts List <em>one item per line</em></label>
+            <textarea id="intro_adm_list" style="min-height:130px;font-family:var(--mono);font-size:12px;">Admission levels: UG, PG, PhD
+Major streams: Engineering, Management, Law, Design, Computer Applications, Applied Sciences
+Selection basis: Merit + entrance exams (program-wise)
+Accepted exams include: VGUCET, JEE Main, CUET, CAT, MAT, CLAT, NATA
+Application mode: Online
+Counselling: Multiple counselling / admission rounds conducted annually</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Overview — Campus Sub-section</div>
+        <div class="section-body">
+          <div class="field"><label>Campus Paragraph</label><textarea id="intro_cam_p">The campus of Vivekananda Global University is located along the Jaipur–Delhi Highway and is designed as a residential academic environment. It includes academic infrastructure, student housing, and support facilities within a compact layout that supports full-time, on-campus learning and student engagement.</textarea></div>
+          <div class="field"><label>Campus Facts List <em>one item per line</em></label>
+            <textarea id="intro_cam_list" style="min-height:110px;font-family:var(--mono);font-size:12px;">Location: Jaipur–Delhi Highway, Rajasthan
+Campus type: Residential
+Approximate size: 30+ acres
+Academic blocks and laboratories
+Combined hostel capacity designed to accommodate 1,500+ students (approx.)
+Sports and recreational areas
+Central library houses for 30,000+ academic books (approx.)</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Overview — Scholarship Sub-section</div>
+        <div class="section-body">
+          <div class="field"><label>Scholarship Paragraph</label><textarea id="intro_sch_p">Vivekananda Global University offers multiple scholarship schemes to support students based on merit, financial need, and category-specific eligibility. Scholarships are reviewed periodically and are linked to academic performance, attendance, and discipline to ensure consistent academic progress.</textarea></div>
+          <div class="field"><label>Scholarship Facts List <em>one item per line</em></label>
+            <textarea id="intro_sch_list" style="min-height:120px;font-family:var(--mono);font-size:12px;">Types available: Merit-based, Need-based, Category-specific, Postgraduate scholarships
+Scholarship continuation depends on: Academic consistency, Attendance, Discipline
+Generally, one scholarship per academic year</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Overview — Placement Sub-section</div>
+        <div class="section-body">
+          <div class="field"><label>Placement Paragraph</label><textarea id="intro_pl_p">Placements at Vivekananda Global University follow a structured and progressive approach, beginning early in the academic journey. A dedicated Training &amp; Placement Cell supports students through skill development, career guidance, and recruiter interaction to improve employability outcomes.</textarea></div>
+          <div class="field"><label>Placement Facts List <em>one item per line</em></label>
+            <textarea id="intro_pl_list" style="min-height:130px;font-family:var(--mono);font-size:12px;">Placement support starts from early semesters
+Dedicated Training &amp; Placement Cell
+Aptitude and technical training
+Resume building and interview preparation
+Industry interaction sessions
+Placement rate: 75–80% (program dependent)
+Average package: ₹4.5–5.5 LPA
+Highest package: up to ₹1Cr PA
+Recruiters: IT, consulting, management, core engineering, and design sectors</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Overview — Cut-Off Sub-section</div>
+        <div class="section-body">
+          <div class="field"><label>Cut-Off Paragraph</label><textarea id="intro_co_p">The cut-off framework at Vivekananda Global University is dynamic and varies each year based on demand and availability. Instead of fixed benchmarks, the university determines cut-offs using multiple academic and administrative factors, making the process more flexible across programs and admission rounds.</textarea></div>
+          <div class="field"><label>Cut-Off Facts List <em>one item per line</em></label>
+            <textarea id="intro_co_list" style="min-height:110px;font-family:var(--mono);font-size:12px;">Cut-offs are not fixed year-to-year
+Determined by: Number of applicants, Entrance exam performance, Seat availability, Program demand
+Technology-focused programs (CSE, AI/ML) usually have higher cut-offs
+Core engineering branches generally have moderate cut-offs
+Later counselling rounds may offer relaxed thresholds, subject to vacancies</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================== PAGE 2: HIGHLIGHTS ======================== -->
+    <div class="page-content" id="page-highlights">
+      <div class="page-header">
+        <h2>Highlights Page</h2>
+        <p>About · Highlights table · What's New · Campus Activities · Vision</p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Page Title <span>h2</span></div>
+        <div class="section-body">
+          <div class="field"><label>Page Title</label><input type="text" id="hl_title" value="Vivekananda Global University- Highlights"></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">About Paragraph <span>paragraph</span></div>
+        <div class="section-body">
+          <div class="field"><textarea class="tall" id="hl_about">Vivekananda Global University (VGU) is a multi-domain privately owned university in Jaipur, Rajasthan, and has made an emphasis on practical career-oriented education in a broad spectrum of subjects. The university brings together good academic background and industry exposure, contemporary teaching and learning theory and competencies to equip the students with learning experiences that are relevant to the real world professional life. With consistent and nationally approved accreditations and a gradually expanding academic ecosystem, VGU is set to produce competent and imaginative and all-round graduates who are ready to succeed in their long-term career prospects.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Major Highlights Table <span>parameter / details</span></div>
+        <div class="section-body">
+          <div class="field">
+            <div class="table-editor" id="hl_table_wrapper"></div>
+            <div class="table-actions">
+              <button class="btn-small" onclick="addRow('hl_table')">+ Add Row</button>
+              <button class="btn-small danger" onclick="removeRow('hl_table')">− Remove Last</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">What's New — Intro Paragraph</div>
+        <div class="section-body">
+          <div class="field"><textarea id="hl_new_p">Within recent academic cycles, Vivekananda Global University has only improved itself by becoming even more industry-aligned, increasing the possibility of learning across disciplines, and solidifying outcome-based learning. The university is also incurring investments in the upgrades of its curriculum, skills-training programs, research exposure and student involvement making it relevant in the fast-changing professional environment.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Key Current Highlights List <span>bullet list</span></div>
+        <div class="section-body">
+          <div class="field"><textarea id="hl_new_list" style="min-height:120px;font-family:var(--mono);font-size:12px;">Diversified industry-related and competence-based curriculum in various subjects.
+Greater focus on skill certifications, workshops and the value-added programs.
+Organised career education and placement training since childhood.
+Increased attention to research projects, innovation labs and interdisciplinary learning.
+Improved student engagement in the form of clubs, professional societies and forums.
+Ongoing infrastructure, laboratory and digital learning renewals.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Campus Activities — Intro Paragraph</div>
+        <div class="section-body">
+          <div class="field"><textarea id="hl_act_p">VGU has a vibrant academic and cultural calendar that ensures that the campus life is dynamic throughout the year. The students also enjoy the advantage of living in an environment that is balanced, where they get to show academic development, exposure to the professional world, and personal growth.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Ongoing & Recent Activities List</div>
+        <div class="section-body">
+          <div class="field"><textarea id="hl_act_list" style="min-height:120px;font-family:var(--mono);font-size:12px;">Admission 2026 Cycle, 2026 Onboarding, Counselling Round, Application Registrations.
+Annual Cultural & Technical Festivals- Cultural, technical and creative activities organized by students.
+Industry Interaction and Expert Sessions- Guest lectures, workshops, seminars and panel discussions.
+Placement & Internship Drives Recruiter contacts, pre-placement interviews, internships.
+Sports Meets and Wellness Events Inter-college tournaments, fitness and sports weeks.
+Academic & National Observances- Orientation programs, national celebrations, convocations, and induction events of students.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Vision Paragraph</div>
+        <div class="section-body">
+          <div class="field"><textarea id="hl_vision">The Vivekananda Global University is on a growth path that is indicative of a strong belief in quality, professional and student achievement. VGU provides a variety of multidisciplinary programs, contemporary learning, and ongoing institutional transformation to appear as a solid option to students who desire academic maturation and career preparedness in the long term.</textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================== PAGE 3: ADMISSION ======================== -->
+    <div class="page-content" id="page-admission">
+      <div class="page-header">
+        <h2>Admission Page</h2>
+        <p>Intro · Highlights table · Courses · Eligibility tables · Dates · Fees · How to Apply · VGUCET · FAQs</p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Page Title</div>
+        <div class="section-body"><div class="field"><input type="text" id="adm_title" value="Vivekananda Global University - Admission"></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Introduction Paragraphs <span>3 paragraphs</span></div>
+        <div class="section-body">
+          <div class="field"><label>Paragraph 1</label><textarea id="adm_p1">Admission to undergraduate, postgraduate and doctoral under engineering, management, law, design and applied sciences is now open in Vivekananda Global University Admissions 2026. Founded in 2012 and based on the Jaipur Delhi Highway, the university adheres to a merit/entrance system of admission which accepts the results of the JEE Main, CUET, VGUCET, and other examinations specific to the particular program.</textarea></div>
+          <div class="field"><label>Paragraph 2</label><textarea id="adm_p2">The university has a purpose-built campus through which it functions and this affirms providing a specialized academic environment, whilst being well integrated with Jaipur city. Good balance between classroom training, practical projects, and exposure to the industry are to the advantage of students.</textarea></div>
+          <div class="field"><label>Paragraph 3</label><textarea id="adm_p3">Vivekananda Global University has over the years established itself as an institution that is professionally oriented, which also focuses on applied learning, consistency, as well as career oriented education, as opposed to a purely theoretical based institution.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Admission Highlights 2026 Table <span>category / details</span></div>
+        <div class="section-body">
+          <div class="table-editor" id="adm_highlights_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('adm_highlights_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('adm_highlights_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Courses Offered List + Paragraph</div>
+        <div class="section-body">
+          <div class="field"><label>Course Streams List <em>one per line</em></label>
+            <textarea id="adm_courses_list" style="min-height:130px;font-family:var(--mono);font-size:12px;">Engineering & Technology
+Management & Commerce
+Law & Legal Studies
+Design & Architecture
+Computer Applications
+Agriculture and Applied Sciences
+Arts, Humanities and Social Sciences</textarea>
+          </div>
+          <div class="field"><label>Courses Paragraph</label><textarea id="adm_courses_p">Most programs are beyond routine lectures. Students are encouraged to do projects, practical assignments, laboratory work, presentation and industry linked work. The goal is to have students be able to understand how concepts work in real life situations as opposed to just in the textbooks.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">UG Programs Table <span>program / eligibility / selection</span></div>
+        <div class="section-body">
+          <div class="table-editor" id="adm_ug_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('adm_ug_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('adm_ug_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">PG Programs Table</div>
+        <div class="section-body">
+          <div class="table-editor" id="adm_pg_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('adm_pg_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('adm_pg_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">PhD Programs Table</div>
+        <div class="section-body">
+          <div class="table-editor" id="adm_phd_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('adm_phd_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('adm_phd_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Important Dates Table + Note</div>
+        <div class="section-body">
+          <div class="table-editor" id="adm_dates_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('adm_dates_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('adm_dates_table')">− Remove Last</button>
+          </div>
+          <div class="field" style="margin-top:14px;"><label>Note below dates table</label><input type="text" id="adm_dates_note" value="After these, additional phases may continue till July 2026 (tentative) depending on seat availability."></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Courses, Fees & Key Details Table</div>
+        <div class="section-body">
+          <div class="table-editor" id="adm_fees_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('adm_fees_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('adm_fees_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">How to Apply List</div>
+        <div class="section-body">
+          <div class="field"><textarea id="adm_apply" style="min-height:140px;font-family:var(--mono);font-size:12px;">Visit the official VGU website and click on Admissions / Apply Now
+Register online using a valid email ID and mobile number
+Fill in personal, academic, and program details
+Pay the application / registration fee of ₹1,000 (approx.)
+Appear for entrance exam (fee ₹1,000 approx.) or assessment (if applicable)
+Attend counselling or document verification if shortlisted
+Confirm admission by paying the course fee</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">VGUCET Section</div>
+        <div class="section-body">
+          <div class="field"><label>VGUCET Paragraph 1</label><textarea id="adm_vgucet_p1">Vivekananda Global University also has its entrance examination referred to as VGUCET to get admissions at select graduate and postgraduate courses. The test will be in the form of testing the basic subject knowledge, aptitude, and academic preparedness of the candidate to the selected course.</textarea></div>
+          <div class="field"><label>VGUCET Key Details List <em>one per line, format: Label: Value</em></label>
+            <textarea id="adm_vgucet_list" style="min-height:120px;font-family:var(--mono);font-size:12px;">Among the players: Vivekananda Global University.
+Eligibility criteria: Not general, This can be applied to specific UG and PG programs.
+Examinations Mode: Online / Offline (as directed by the university)
+Syllabus: Depending on qualification examination level (Class 12 or Graduation).
+Exam Fee: ₹1,000 (approx.)
+Selection: Entrance score can be used with academic merit and counselling performance.</textarea>
+          </div>
+          <div class="field"><label>VGUCET Closing Paragraph</label><textarea class="short" id="adm_vgucet_p2">VGUCET offers students a straightforward and easily reachable avenue to get admission in VGU, particularly in those courses which do not require national entrance marks.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">FAQs <span>accordion</span></div>
+        <div class="section-body">
+          <div id="adm_faqs_container"></div>
+          <button class="btn-small" style="margin-top:10px;" onclick="addFaq('adm_faqs')">+ Add FAQ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================== PAGE 4: COURSES ======================== -->
+    <div class="page-content" id="page-courses">
+      <div class="page-header">
+        <h2>Courses Page</h2>
+        <p>Intro · Overview · B.Tech · MBA · B.Sc · Design · B.Arch · All Courses Table · FAQs</p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Page Title</div>
+        <div class="section-body"><div class="field"><input type="text" id="crs_title" value="Vivekananda Global University Courses 2026"></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Introduction Paragraph</div>
+        <div class="section-body"><div class="field"><textarea id="crs_intro">Vivekananda Global University (VGU), Jaipur offers more than 80+ undergraduate, postgraduate, diploma, and doctoral programs across streams like Engineering, Management, Law, Design, Science, and Healthcare. The university focuses on industry-ready education with practical exposure, internships, and global collaborations.</textarea></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Overview Bullets <span>3 key facts</span></div>
+        <div class="section-body">
+          <div class="field"><label>Total Programs</label><input type="text" id="crs_total" value="80+ across multiple streams"></div>
+          <div class="field"><label>Fee Range</label><input type="text" id="crs_fee_range" value="₹60,000 – ₹2,75,000 per year"></div>
+          <div class="field"><label>Streams</label><input type="text" id="crs_streams" value="Engineering, Management, Law, Science, Design"></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">B.Tech Section <span>bullets + table</span></div>
+        <div class="section-body">
+          <div class="field"><label>B.Tech Intro Bullets <em>one per line</em></label><textarea id="crs_btech_bullets" style="min-height:65px;font-family:var(--mono);font-size:12px;">Specializations include Civil, Mechanical, Computer Science, and AI/ML
+Admission via JEE / VGUCET</textarea></div>
+          <div class="table-editor" id="crs_btech_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('crs_btech_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('crs_btech_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">MBA Section</div>
+        <div class="section-body">
+          <div class="field"><label>MBA Intro Bullets <em>one per line</em></label><textarea id="crs_mba_bullets" style="min-height:65px;font-family:var(--mono);font-size:12px;">Specializations in Marketing, HR, and Finance
+Admission via CAT / MAT / VGUCET</textarea></div>
+          <div class="table-editor" id="crs_mba_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('crs_mba_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('crs_mba_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">B.Sc Section</div>
+        <div class="section-body">
+          <div class="field"><label>B.Sc Intro Bullets <em>one per line</em></label><textarea id="crs_bsc_bullets" style="min-height:65px;font-family:var(--mono);font-size:12px;">Programs include Agriculture, IT, and Forensic Science</textarea></div>
+          <div class="table-editor" id="crs_bsc_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('crs_bsc_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('crs_bsc_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">B.Des / M.Des Section</div>
+        <div class="section-body">
+          <div class="field"><label>Design Intro Bullets <em>one per line</em></label><textarea id="crs_design_bullets" style="min-height:65px;font-family:var(--mono);font-size:12px;">Specializations in Fashion and Interior Design</textarea></div>
+          <div class="table-editor" id="crs_design_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('crs_design_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('crs_design_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">B.Arch Section</div>
+        <div class="section-body">
+          <div class="field"><label>B.Arch Intro Bullets <em>one per line</em></label><textarea id="crs_barch_bullets" style="min-height:65px;font-family:var(--mono);font-size:12px;">5-year architecture program
+Requires NATA</textarea></div>
+          <div class="table-editor" id="crs_barch_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('crs_barch_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('crs_barch_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">All Courses Master Table <span>course / fees / duration / eligibility</span></div>
+        <div class="section-body">
+          <div class="table-editor" id="crs_all_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('crs_all_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('crs_all_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">FAQs</div>
+        <div class="section-body">
+          <div id="crs_faqs_container"></div>
+          <button class="btn-small" style="margin-top:10px;" onclick="addFaq('crs_faqs')">+ Add FAQ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================== PAGE 5: CAMPUS ======================== -->
+    <div class="page-content" id="page-campus">
+      <div class="page-header">
+        <h2>Campus Page</h2>
+        <p>Intro · Classroom · Beyond Classroom · Hostel · Food · Sports · Clubs · Safety · Takeaway · FAQs</p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Page Title</div>
+        <div class="section-body"><div class="field"><input type="text" id="cam_title" value="Vivekananda Global University - Campus"></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Introduction <span>2 paragraphs</span></div>
+        <div class="section-body">
+          <div class="field"><label>Paragraph 1</label><textarea id="cam_intro_p1">Vivekananda Global University in Jaipur has a relaxed and orderly environment. Situated on the Jaipur - Delhi highway, the campus is a little away from the bustling city centre and thus retains a calm and well-organized environment.</textarea></div>
+          <div class="field"><label>Paragraph 2</label><textarea id="cam_intro_p2">The campus is small but well laid out. Academic buildings, residential hostels and communal spaces are located close enough to ensure that students will not have to spend too much time getting from one space to another.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Classroom, Laboratories & Daily Academics <span>4 paragraphs</span></div>
+        <div class="section-body">
+          <div class="field"><label>Paragraph 1</label><textarea id="cam_class_p1">Classrooms are modern and practical and contain digital displays and basic technological support. Teaching methodologies vary from one department to another; they may include discussion and interaction, or they may follow the traditional lecture format.</textarea></div>
+          <div class="field"><label>Paragraph 2</label><textarea id="cam_class_p2">Labs play a pivotal role. Students from engineering, computer science, agriculture, design and science routinely enjoy practical work, projects and assignments within these facilities, which are used for active rather than reserved for formal work.</textarea></div>
+          <div class="field"><label>Paragraph 3</label><textarea id="cam_class_p3">The library is therefore still a calm hub of activity. During examination periods and submission periods it becomes a commonplace for students who come to use it as focused study spaces. Digital resources are widely used especially on research-based projects.</textarea></div>
+          <div class="field"><label>Paragraph 4</label><textarea id="cam_class_p4">Seminar halls and lecture theatres are used in workshops, lectures by guests, in house events and student-led programs. Normally, some activity takes place though on a small scale.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Learning Beyond Classroom <span>2 paragraphs</span></div>
+        <div class="section-body">
+          <div class="field"><label>Paragraph 1</label><textarea id="cam_beyond_p1">Substantial learning happens outside of scheduled time for classes. Group assignment, presentation, and collaborative tasks are common for courses. Students will often stay after classes as well to finish projects, or to prepare in parallel.</textarea></div>
+          <div class="field"><label>Paragraph 2</label><textarea id="cam_beyond_p2">Innovation laboratories and activity zones are options for students where trying things out is possible for experimentation and idea development or work without pressure. Occasional encounters with people from industry and expert sessions help students to connect what they are studying with the expectation in the real world.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Hostel Life <span>3 paragraphs</span></div>
+        <div class="section-body">
+          <div class="field"><label>Paragraph 1</label><textarea id="cam_hostel_p1">Hostel life in VGU is structured and for the most part simple. Separate accommodation for male and female students is located within campus with basic amenities, regular maintenance and security presence.</textarea></div>
+          <div class="field"><label>Paragraph 2</label><textarea id="cam_hostel_p2">Rooms are comfortable, the internet is generally reliable and there are designated study spaces for those who like to work in quieter spaces. Mess meals are regular and predictable and though there is some variation, hygienic measures are maintained.</textarea></div>
+          <div class="field"><label>Paragraph 3</label><textarea id="cam_hostel_p3">Medical support and wardens are available on campus, bringing confidence and reassurance, especially for students that live away from home for the first time.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Food, Breaks & Comforts</div>
+        <div class="section-body"><div class="field"><textarea id="cam_food_p">Cafeterias and food stalls are natural places of activity during break time. Students buy snacks, tea or quick meals for the time between classes. Though these are not venues of pretentiousness, they are convenient and familiar.</textarea></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Sports, Fitness & Free Time</div>
+        <div class="section-body"><div class="field"><textarea id="cam_sports_p">Sports facilities are put into active use. The campus has cricket, football, basketball and volleyball grounds apart from indoor facilities such as badminton and table tennis. A gymnasium is available to those students who prefer to practice a routine exercise.</textarea></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Clubs / Events / Campus Energy <span>2 paragraphs</span></div>
+        <div class="section-body">
+          <div class="field"><label>Paragraph 1</label><textarea id="cam_clubs_p1">Student clubs help to enliven the campus. Ranging from cultural, technical groups, photography, social work to entrepreneurship societies, students are often sure to find an affiliation that can be associated with their interests.</textarea></div>
+          <div class="field"><label>Paragraph 2</label><textarea id="cam_clubs_p2">Annual festivals, competitions and institutional events bring together the members of the campus population. These occasions are memorable not as a show of ostentation but a participation from as many as possible.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Safety & Sustainability</div>
+        <div class="section-body"><div class="field"><textarea id="cam_safety_p">The 24/7 security, medical support and basic counselling services are upheld under the campus. Transport provisions connect the university and other main districts of Jaipur. Green areas, promenades with trees and environmentally responsible practices give them a cleaner, more serene ambience.</textarea></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">What Students Take Away</div>
+        <div class="section-body"><div class="field"><textarea id="cam_takeaway_p">Over the course of time, students learn one underlying principle - balance. The institution provides the structure but it pushes back against ever-enduring pressure. There are regulations, but space available for respite. Academic pursuits are important but everyday life is not just about them.</textarea></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">FAQs</div>
+        <div class="section-body">
+          <div id="cam_faqs_container"></div>
+          <button class="btn-small" style="margin-top:10px;" onclick="addFaq('cam_faqs')">+ Add FAQ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================== PAGE 6: SCHOLARSHIP ======================== -->
+    <div class="page-content" id="page-scholarship">
+      <div class="page-header">
+        <h2>Scholarship Page</h2>
+        <p>Intro · 5 scholarship types · Overview table · Application process · FAQs</p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Page Title</div>
+        <div class="section-body"><div class="field"><input type="text" id="sch_title" value="Vivekananda Global University - Scholarship"></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Introduction Paragraph</div>
+        <div class="section-body"><div class="field"><textarea id="sch_intro" class="tall">At Vivekananda Global University, emphasis is not placed only on the marks attained in the academics. The university acknowledges that higher education can be a financial burden and it tries to ensure that meritorious students do not have to withdraw from the course solely because of financial factors.</textarea></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Merit-Based Scholarships</div>
+        <div class="section-body">
+          <div class="field"><label>Paragraph</label><textarea id="sch_merit_p">These scholarships are set aside for students who show steady academic efforts as opposed to one great performance. The purpose is to reward long term discipline and commitment, from one semester to the next.</textarea></div>
+          <div class="field"><label>Bullet List <em>one per line</em></label><textarea id="sch_merit_list" style="min-height:90px;font-family:var(--mono);font-size:12px;">Satisfactory academic performance on a regular basis throughout the length of a course may be considered.
+In order to continue benefiting, a good CGPA (in most cases 8.0 and above) and a clean academic record are expected.
+Based on performance, the scholarship can offer partial relief from fees, and in certain cases much more significant tuition concessions.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Need-Based Scholarships</div>
+        <div class="section-body">
+          <div class="field"><label>Paragraph</label><textarea id="sch_need_p">VGU does not negate the fact that some students face very real financial problems. Need based scholarships - the purpose of these is to help people whose family income makes it difficult to afford a course of study in higher education.</textarea></div>
+          <div class="field"><label>Bullet List <em>one per line</em></label><textarea id="sch_need_list" style="min-height:80px;font-family:var(--mono);font-size:12px;">Eligibility is determined through proof of family income.
+Academic progress is analyzed in line with financial need.
+Depending on the circumstances, there may be moderate fee concessions to the student or more significant tuition support.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Category-Specific Scholarships</div>
+        <div class="section-body">
+          <div class="field"><label>Paragraph</label><textarea id="sch_cat_p">VGU also provides students who may need to be given extra consideration because of personal, social or familial circumstances. These scholarships are supposed to reduce the pressure and continue with studies easily.</textarea></div>
+          <div class="field"><label>Bullet List <em>one per line</em></label><textarea id="sch_cat_list" style="min-height:90px;font-family:var(--mono);font-size:12px;">Students from other or distant regions.
+Families in which more than 1 student is enrolled at VGU.
+Students with certified physical/learning disabilities
+Children of the martyrs and students from single-parent families as a mark of respect and help.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Special Needs Scholarships</div>
+        <div class="section-body"><div class="field"><textarea id="sch_special_p">Students with certified physical or learning challenges are able to apply for special concessions for the fee. The extent of support usually depends on the nature and percentage of the disability as checked out from the official documents.</textarea></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Postgraduate Scholarships</div>
+        <div class="section-body">
+          <div class="field"><label>Paragraph</label><textarea id="sch_pg_p">Postgraduate students who have done well at undergraduate level, or qualify via recognized examination may be considered for tuition concessions.</textarea></div>
+          <div class="field"><label>Bullet List <em>one per line</em></label><textarea id="sch_pg_list" style="min-height:80px;font-family:var(--mono);font-size:12px;">Fee waivers normally vary between 10% and 20%.
+Selection based on undergraduate degrees Academic performance or valid entrance/qualifying exam.
+The scholarships aim at promoting advanced studies and research-oriented learning.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Scholarship Overview Table <span>type / who / relief / conditions</span></div>
+        <div class="section-body">
+          <div class="table-editor" id="sch_overview_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('sch_overview_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('sch_overview_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Application Process List</div>
+        <div class="section-body"><div class="field"><textarea id="sch_process" style="min-height:130px;font-family:var(--mono);font-size:12px;">Students must meet the minimum academic requirements
+Relevant documents such as income certificates, disability proof, domicile certificates, or documents about family status are required to be submitted.
+Certain Scholarships may be limited in the number of available places and may be offered either on a first-come or merit basis.
+A student is usually allowed to avail just a single scholarship in a year of academics.
+Applications are usually submitted as part of the admission process or the academic registration process.</textarea></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">FAQs</div>
+        <div class="section-body">
+          <div id="sch_faqs_container"></div>
+          <button class="btn-small" style="margin-top:10px;" onclick="addFaq('sch_faqs')">+ Add FAQ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================== PAGE 7: PLACEMENT ======================== -->
+    <div class="page-content" id="page-placement">
+      <div class="page-header">
+        <h2>Placement Page</h2>
+        <p>Intro · Rankings · Overview · Highlights · Trends · Packages · Branch-wise · Recruiters · Takeaways · FAQs</p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Page Title</div>
+        <div class="section-body"><div class="field"><input type="text" id="pl_title" value="Vivekananda Global University - Placement"></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Introduction <span>2 paragraphs</span></div>
+        <div class="section-body">
+          <div class="field"><label>Paragraph 1</label><textarea id="pl_intro_p1">Placements at Vivekananda Global University (VGU), Jaipur, as a systematic part of the academic professional experience and not as a sporadic last semester affair. Empirical observations recommend that career development seen in students is initiated at an early date in one's time and is progressive in nature with each passing year.</textarea></div>
+          <div class="field"><label>Paragraph 2</label><textarea id="pl_intro_p2">The Training and Placement Cell in the university is in touch with the students from the first year. In addition to teaching technical knowledge, it supports teaching about communication capabilities, how to write a good resume, how to behave in an interview, and basic expectations in the work place.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Rankings Table <span>category / agency / rank / year</span></div>
+        <div class="section-body">
+          <div class="table-editor" id="pl_rankings_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('pl_rankings_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('pl_rankings_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Placement Overview</div>
+        <div class="section-body">
+          <div class="field"><label>Paragraph 1</label><textarea id="pl_overview_p1">VGU has consistent results in terms of placement in different fields like Engineering, Management, Computer Applications, Law, Design and Agriculture. While results tend to be variable across programs and academic year, regular recruitment participation is seen in most departments.</textarea></div>
+          <div class="field"><label>Placement Cell Activities List <em>one per line</em></label><textarea id="pl_overview_list" style="min-height:90px;font-family:var(--mono);font-size:12px;">Aptitude and technical training workshop
+Resume and profile building seminars
+Mock interview and group discussions sessions
+Interaction forums & vocational guidance forums with industry</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Recent Placement Highlights Table</div>
+        <div class="section-body">
+          <div class="table-editor" id="pl_highlights_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('pl_highlights_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('pl_highlights_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Placement Trends Table + Paragraphs</div>
+        <div class="section-body">
+          <div class="field"><label>Trends Intro Paragraph</label><textarea class="short" id="pl_trends_p1">Cumulative data show a progressive rise in the figures of placement, especially in technology-oriented and managerial courses.</textarea></div>
+          <div class="table-editor" id="pl_trends_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('pl_trends_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('pl_trends_table')">− Remove Last</button>
+          </div>
+          <div class="field" style="margin-top:14px;"><label>Trends Closing Paragraph</label><textarea class="short" id="pl_trends_p2">The noted trajectory exhibits increased industrial linkages as well as student engagement.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Average Packages Table + Paragraph</div>
+        <div class="section-body">
+          <div class="table-editor" id="pl_avg_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('pl_avg_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('pl_avg_table')">− Remove Last</button>
+          </div>
+          <div class="field" style="margin-top:14px;"><label>Closing Paragraph</label><textarea class="short" id="pl_avg_p">Technology-focused curriculum tends to bring out better results from the fact of increased demand in the IT and analytics sectors.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Branch-Wise Performance Table + Paragraph</div>
+        <div class="section-body">
+          <div class="table-editor" id="pl_branch_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('pl_branch_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('pl_branch_table')">− Remove Last</button>
+          </div>
+          <div class="field" style="margin-top:14px;"><label>Closing Paragraph</label><textarea class="short" id="pl_branch_p">Specializations in the professions and technical fields are demonstratives of continuous performances.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Top Recruiters List <em>one per line, format: Category: Names</em></div>
+        <div class="section-body"><div class="field"><textarea id="pl_recruiters" style="min-height:100px;font-family:var(--mono);font-size:12px;">IT & Technology: TCS, Infosys, Wipro, Accenture, Capgemini, HCL, Tech Mahindra
+Management & Consulting: Deloitte (choose roles), ICICI Bank, HDFC Life, Byju's, IDFC First
+Core & Operations: L&T (projects), Tata Group Collaborators, Adani Group Partners, Bosch Affiliates
+Design & Creative Roles: Livspace partnership, Interior design studios, Architectural Firms</textarea></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Student Takeaways List</div>
+        <div class="section-body"><div class="field"><textarea id="pl_takeaways" style="min-height:90px;font-family:var(--mono);font-size:12px;">Placement at VGU is not based on conspicuous metrics however instead it epitomises systematic preparation and attainable outcomes.
+Students displaying the attributes of consistency, combining the development of skills with academic studies as well as actively participating in training programs are usually students that achieve greater results.</textarea></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">FAQs</div>
+        <div class="section-body">
+          <div id="pl_faqs_container"></div>
+          <button class="btn-small" style="margin-top:10px;" onclick="addFaq('pl_faqs')">+ Add FAQ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================== PAGE 8: CUT OFF ======================== -->
+    <div class="page-content" id="page-cutoff">
+      <div class="page-header">
+        <h2>Cut Off Page</h2>
+        <p>Intro · B.Tech table · Major courses table · Factors · Insights · Final Note · FAQs</p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Page Title</div>
+        <div class="section-body"><div class="field"><input type="text" id="co_title" value="Vivekananda Global University - Cut Off"></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Introduction <span>2 paragraphs</span></div>
+        <div class="section-body">
+          <div class="field"><label>Paragraph 1</label><textarea id="co_intro_p1">Among the expanding private universities, Vivekananda Global University (VGU), Jaipur also has a moderate cut off structure of which it allows students. Admissions to the major programs are structured in ways that combine both academic expectations and elasticity so that VGU is a viable choice for students who meet basic eligibility requirements and apply in time.</textarea></div>
+          <div class="field"><label>Paragraph 2</label><textarea id="co_intro_p2">The cut-off at VGU is not fixed and every year, based on various factors including the number of applicants, performance in entrance exam, availability of seats and demand for particular programs, each year the cut-off varies.</textarea></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">B.Tech Cut-Off 2026 Table <span>specialization / expected cut-off</span></div>
+        <div class="section-body">
+          <div class="table-editor" id="co_btech_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('co_btech_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('co_btech_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">All Major Course Cutoff Trends Table</div>
+        <div class="section-body">
+          <div class="table-editor" id="co_major_table_wrapper"></div>
+          <div class="table-actions">
+            <button class="btn-small" onclick="addRow('co_major_table')">+ Add Row</button>
+            <button class="btn-small danger" onclick="removeRow('co_major_table')">− Remove Last</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Factors That Drive Cut-Off</div>
+        <div class="section-body"><div class="field"><textarea id="co_factors" style="min-height:100px;font-family:var(--mono);font-size:12px;">Number of applicants in a certain course
+Performance in Entrance Exams (JEE Main / VGUCET)
+Number of Seats Available In Each Specialization
+Placement performance & branch popularity
+Counselling round and vacant seats</textarea></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Admission Insights List</div>
+        <div class="section-body"><div class="field"><textarea id="co_insights" style="min-height:100px;font-family:var(--mono);font-size:12px;">CSE and AI based branches need relatively stronger academic profiles
+Core branches e.g. Mechanical and Civil stays at 55-60%
+Applying early will increase prospects when applying for preferred branches
+Later rounds of counselling may give relaxed cut-offs
+Category and/or merit based relaxations can apply</textarea></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Final Note Paragraph</div>
+        <div class="section-body"><div class="field"><textarea id="co_final">Vivekananda Global University has a cut-off system which is designed to be inclusive without compromising on academic quality. Students who have regular academic performance and timely application have a good chance of admissions especially in non-competitive branches.</textarea></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">FAQs</div>
+        <div class="section-body">
+          <div id="co_faqs_container"></div>
+          <button class="btn-small" style="margin-top:10px;" onclick="addFaq('co_faqs')">+ Add FAQ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================== PAGE 9: FAQs ======================== -->
+    <div class="page-content" id="page-faqs">
+      <div class="page-header">
+        <h2>FAQs Page</h2>
+        <p>Page title · Accordion Q&A pairs</p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">Page Title</div>
+        <div class="section-body"><div class="field"><input type="text" id="fq_title" value="Vivekananda Global University - FAQs"></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">FAQ Items <span>accordion</span></div>
+        <div class="section-body">
+          <div id="fq_faqs_container"></div>
+          <button class="btn-small" style="margin-top:10px;" onclick="addFaq('fq_faqs')">+ Add FAQ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="output-section" id="output-section">
+      <div class="output-header">
+        <div class="output-header-left">
+          <div class="output-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+          <span id="output-filename">output.html</span>
+        </div>
+        <button class="btn-copy" id="copy-btn" onclick="copyHTML()">Copy HTML</button>
+      </div>
+      <pre class="output-code" id="output-code"></pre>
+    </div>
+
+  </div>
+
+  <!-- GENERATE BAR -->
+  <div class="generate-bar">
+    <button class="btn-generate" onclick="generateHTML()">Generate HTML</button>
+    <span class="generate-hint">Fill fields above → click to build</span>
+  </div>
+  </div>
+
+</div>
+
+<script>
+// ===================== TABLE DATA =====================
+const tableConfigs = {
+  hl_table: {
+    cols: ['Parameter','Details'],
+    rows: [
+      ['Establishment Year','2012'],
+      ['Location','Jaipur, Rajasthan, India (Sector 36, NRI Road, Jagatpura)'],
+      ['Ownership Type','Private University (Bagaria Education Trust)'],
+      ['Campus Size','31–35 acres'],
+      ['Accreditation & Approval','UGC-recognized, NAAC A+, Approved by AICTE, BCI, ICAR, Council of Architecture, PCI, AIU affiliation'],
+      ['Flagship Courses','Engineering, Management, Law, Architecture, Design, Computer Science, Pharmacy, Agriculture, Hospitality, Medical & Allied Sciences'],
+      ['Total Courses Offered','80+ programs across UG, PG, and PhD levels (approx.)'],
+      ['Total Student Intake (Projected)','7500+ students across UG, PG, and PhD programs (approx.)'],
+      ['Faculty Strength','300+ faculty members (Professors, Associate & Assistant Professors) (approx.)'],
+      ['Student–Faculty Ratio','Approximately 15:1'],
+      ['Gender Diversity (Students)','Co-educational campus with balanced male–female representation'],
+      ['Gender Diversity (Faculty)','Mixed gender faculty across departments'],
+      ['Scholarships Available','Merit-based, need-based, category-specific, postgraduate scholarships'],
+      ['Highest Package','Up to ₹1 CR(select roles, recent placement cycles) (approx.)'],
+      ['Average Package','₹4.5–5.5 LPA (program-dependent) (approx.)'],
+      ['Placement Rate','75–80% (varies by program and academic year) (approx.)'],
+      ['Top Recruiters','TCS, Infosys, Wipro, Accenture, Capgemini, HCL, Tech Mahindra, Deloitte (select roles), ICICI Bank, HDFC Life'],
+      ['Campus Facilities','Academic blocks, advanced laboratories, on-campus hostels, central library (30,000+ books approx.), sports & recreational facilities'],
+      ['Hostel Capacity','Accommodation for 1,500+ students (approx.)'],
+      ['Admission Basis','Merit-based + program-specific entrance exams'],
+      ['Accepted Entrance Exams','VGUCET, JEE Main, CUET, CAT, MAT, CLAT, NATA (program-wise)']
+    ]
+  },
+  adm_highlights_table: {
+    cols: ['Category','Details'],
+    rows: [
+      ['Name of the University','Vivekananda Global University (VGU) Jaipur'],
+      ['Established','2012'],
+      ['Type of Institution','Private University (UGC-approved)'],
+      ['Popular Courses','B.Tech, M.Tech, MBA, BBA, BCA, BA LLB, Aeronautical Engineering, B.Des'],
+      ['Basis of Admission','Merits & Entrance Exam'],
+      ['Entrance Exams','VGUCET, JEE MAIN, CUET, CAT, MAT, CLAT, NATA'],
+      ['Application Mode','Online']
+    ]
+  },
+  adm_ug_table: {
+    cols: ['Program Name','Eligibility Criteria','Selection Criteria'],
+    rows: [
+      ['B.Tech (All Branches)','10+2 with Physics & Mathematics + Chemistry/CS, 60%','Merit / JEE Main / VGUCET'],
+      ['BCA','10+2 with Mathematics/CS, 50%','Merit-based'],
+      ['BBA','10+2 any stream, 50%','Merit-based'],
+      ['B.Com / B.Com (Hons.)','10+2 Commerce/Maths, 50%','Merit-based'],
+      ['BA / B.Sc / BPT / BMLT / B.Pharm / B.Des / B.Arch / Law / Nursing','10+2 with relevant subjects, 50–55%','Merit / Entrance (if applicable)']
+    ]
+  },
+  adm_pg_table: {
+    cols: ['Program Name','Eligibility Criteria','Selection Criteria'],
+    rows: [
+      ['M.Tech','B.Tech/B.E., 50%','GATE / Merit'],
+      ['MBA','Graduation any discipline, 50%','CAT / MAT / CMAT / VGUCET + PI'],
+      ['MCA / M.Sc / MA / M.Com','Graduation in relevant field, 50%','Merit / Entrance'],
+      ['LLB / LLM / M.Ed / M.Pharm','Relevant qualification, 45–50%','Merit-based']
+    ]
+  },
+  adm_phd_table: {
+    cols: ['Program Name','Eligibility Criteria','Selection Criteria'],
+    rows: [['PhD (All Disciplines)','PG degree in relevant field, 55%','University Entrance Test + Interview']]
+  },
+  adm_dates_table: {
+    cols: ['Event','Date'],
+    rows: [
+      ['Application Form Opens','December 2025'],
+      ['Last Date to Apply','April 2026'],
+      ['Entrance Exam (if applicable)','May 2026'],
+      ['Counselling / Seat Allotment','June 2026'],
+      ['Academic Session Begins','July 2026']
+    ]
+  },
+  adm_fees_table: {
+    cols: ['Course','Duration','Specializations','1st Year Fee (Approx.)','Accepted Exam','Application Fee'],
+    rows: [
+      ['B.Tech','4 Years','CSE, AI & ML, Mechanical, Civil, ECE','₹2.2–₹3.0L','JEE / VGUCET','₹1,000'],
+      ['MBA','2 Years','HR, Finance, Marketing, Analytics','₹2.8–₹3.2L','CAT / MAT / CMAT','₹1,000'],
+      ['BA LLB','5 Years','Criminal, Corporate, Constitutional Law','₹1.4–₹1.6L','CLAT / VGUCET','₹1,000'],
+      ['BBA / BCA','3 Years','Business, IT, Management','₹1.5–₹1.8L','Merit','₹1,000'],
+      ['M.Tech','2 Years','Data Science, CS, Mechanical','₹1.9–₹2.3L','GATE / VGUCET','₹1,000'],
+      ['PhD','Min. 3 Years','Engineering, Law, Management, Science','₹1.2L/year','VGU Entrance','₹1,000']
+    ]
+  },
+  crs_btech_table: {
+    cols: ['Program','Specialization','Eligibility'],
+    rows: [['BTech','Computer Science','10+2 PCM'],['BTech','Mechanical','10+2 PCM'],['BTech','Civil','10+2 PCM'],['BTech','AI/ML','10+2 PCM']]
+  },
+  crs_mba_table: {
+    cols: ['Program','Specialization','Eligibility'],
+    rows: [['MBA','Marketing','Graduation'],['MBA','Finance','Graduation'],['MBA','HR','Graduation']]
+  },
+  crs_bsc_table: {
+    cols: ['Program','Specialization','Eligibility'],
+    rows: [['BSc','Agriculture','10+2 PCB'],['BSc','IT','10+2 Mathematics'],['BSc','Forensic','10+2 Science']]
+  },
+  crs_design_table: {
+    cols: ['Program','Specialization','Eligibility'],
+    rows: [['BDes','Fashion','12th'],['BDes','Interior','12th'],['MDes','Product Design','Graduation']]
+  },
+  crs_barch_table: {
+    cols: ['Program','Fee','Eligibility'],
+    rows: [['BArch','₹1,60,000','NATA + PCM']]
+  },
+  crs_all_table: {
+    cols: ['Courses','Fees','Duration','Eligibility'],
+    rows: [
+      ['B.Arch','1,60,000','5 Year','10+2 with PCM + NATA/JEE'],
+      ['B.Com – International Finance','1,15,000','4 Year','12th'],
+      ['B.Com – General / Banking','85,000','4 Year','12th'],
+      ['B.Des','2,25,000','4 Year','12th'],
+      ['B.Pharma','1,30,000','3 Year','D.Pharm'],
+      ['B.Sc (Hons.) Agriculture','1,10,000','4 Years','10+2 with PCB/PCM'],
+      ['B.Sc (P) – IT / CBZ / PCM','60,000','3 Years','10+2 with relevant subjects'],
+      ['B.Tech – Civil / Electrical / Mechanical','1,50,000','4 Years','10+2 with PCM'],
+      ['B.Tech – CSE','2,00,000','4 Years','10+2 with PCM'],
+      ['B.Tech – CSE (AI / ML / DS / IoT)','1,85,000','4 Years','10+2 with PCM'],
+      ['MBA (All Specializations)','2,50,000','2 Years','Graduation'],
+      ['MCA','1,30,000','2 Years','BCA / Graduation with Maths'],
+      ['M.Tech (All Specializations)','1,05,000','2 Years','B.Tech / BE'],
+      ['LLB','65,000','3 Years','Graduation'],
+      ['LLM','75,000','2 Years','LLB']
+    ]
+  },
+  sch_overview_table: {
+    cols: ['Scholarship Type','Who Can Apply','Tuition Fee Relief','Key Conditions'],
+    rows: [
+      ['Merit-Based','High-performing UG / PG students','Up to 50% (or more in select cases)','Maintain required CGPA, no backlogs'],
+      ['Need-Based','Students from low-income families','10% – 100%','Income verification required'],
+      ['Local Area','Students from nearby regions','20% – 40%','Domicile proof required'],
+      ['Sibling','Families with multiple VGU students','Around 20%','Usually applies to younger sibling'],
+      ['Differently-Abled','Students with certified disabilities','20% – 50%','Based on disability percentage'],
+      ['Wards of Martyrs / Single Parent','Eligible dependent students','25% – 50%','Official documents required'],
+      ['Postgraduate Awards','Strong UG record / qualified candidates','10% – 20%','Performance-based renewal']
+    ]
+  },
+  pl_rankings_table: {
+    cols: ['Ranking Category','Agency / Ranking Body','Rank / Band / Position','Year / Source'],
+    rows: [
+      ['Asia Regional','QS World University Rankings: Asia','666 in Asia','2026'],
+      ['Asia Regional','QS World University Rankings: Asia','681–700 band','2025'],
+      ['India (QS Asia context)','QS Asia University Rankings','95 among Indian universities','2026'],
+      ['National (IIRF)','Indian Institutional Ranking Framework (Private Univ.)','58 in India','2025'],
+      ['India Today (stream-wise)','India Today Rankings','Engineering 218, B.A. 135, B.Com 190, B.Sc 139, BCA 165','2025'],
+      ['The Times of India','TOI Rankings','B.Tech 35, MBA 48, BBA/BMS 25','2025'],
+      ['Global (GU Rankings)','GU MEI Ranking','646 Worldwide & 3 in India','2025'],
+      ['Rajasthan (Private University)','ICARE','4 in Rajasthan','2026'],
+      ['Best Young Universities in India','Career360 Best Young Universities','33 in India','University']
+    ]
+  },
+  pl_highlights_table: {
+    cols: ['Category','Details'],
+    rows: [
+      ['Placement Rate','Around 75–80% (varies by course)'],
+      ['Highest Package','₹18–20 LPA'],
+      ['Average Package','₹4.5–5.5 LPA'],
+      ['Common Roles','Software Developer, Analyst, Management Trainee, Sales Executive, Design Associate'],
+      ['Recruiters','150+ companies across sectors']
+    ]
+  },
+  pl_trends_table: {
+    cols: ['Year','Highest Package','Average Package','Companies Visit'],
+    rows: [['2023','₹12 LPA','₹4.2 LPA','120+'],['2024','₹18 LPA','₹5.0 LPA','150+'],['2025','To be announced','Expected improvement','Ongoing']]
+  },
+  pl_avg_table: {
+    cols: ['Program','Average Package','Top Package'],
+    rows: [
+      ['B.Tech (CSE/IT)','₹5–6 LPA','₹18–20 LPA'],
+      ['MBA','₹4.5–5.5 LPA','₹12 LPA'],
+      ['BBA/BCA','₹3–4 LPA','₹8–9 LPA'],
+      ['Law (BA LLB/BBA LLB)','₹4–5 LPA','₹7–8 LPA'],
+      ['Design & Architecture','₹4–5 LPA','₹7 LPA']
+    ]
+  },
+  pl_branch_table: {
+    cols: ['Branch','Placement Rate','Average Salary'],
+    rows: [
+      ['Computer Science & IT','85–90%','₹5.8 LPA'],
+      ['Electronics & Electrical','80–85%','₹4.8 LPA'],
+      ['Mechanical/Civil','70–75%','₹4.2 LPA'],
+      ['MBA (All Specializations)','85%','₹5.2 LPA'],
+      ['Law','75–80%','₹4.5 LPA'],
+      ['Design/Architecture','70–75%','₹4.6 LPA']
+    ]
+  },
+  co_btech_table: {
+    cols: ['B.Tech Specialization','Expected Cut-Off'],
+    rows: [
+      ['Computer Science & Engineering (CSE)','70–75% (10+2) / JEE Main 65–70 percentile'],
+      ['CSE (AI & Data Science)','68–72% / JEE Main 60–65 percentile'],
+      ['Information Technology (IT)','65–70% / JEE Main 60 percentile'],
+      ['Electronics & Communication Engineering (ECE)','60–65% / JEE Main 55–60 percentile'],
+      ['Mechanical Engineering','55–60% / JEE Main 50–55 percentile'],
+      ['Civil Engineering','55% and above / JEE Main 50 percentile'],
+      ['Electrical Engineering','55–60% / JEE Main 50–55 percentile']
+    ]
+  },
+  co_major_table: {
+    cols: ['Program','Entrance Exam / Basis','Reported Cutoff (General Category)','Trend (Last 4–5 Years)'],
+    rows: [
+      ['MBA','CAT','≥ 60 Percentile','Stable'],
+      ['MBA','MAT','≥ 65 Percentile','Stable'],
+      ['MBA','CMAT','≥ 60 Percentile','Stable'],
+      ['MBA','University Entrance / Merit','≥ 50%','Stable'],
+      ['MCA','Graduation Merit (Maths)','≥ 50%','Stable'],
+      ['M.Tech','GATE / Graduation Merit','≥ 50%','Stable'],
+      ['B.Tech (CSE)','JEE Main / 10+2 Merit','≥ 60% (PCM)','Stable'],
+      ['B.Tech (IT)','JEE Main / 10+2 Merit','≥ 60%','Stable'],
+      ['B.Tech (Mechanical)','JEE Main / 10+2 Merit','≥ 55–60%','Stable'],
+      ['B.Tech (Civil)','JEE Main / 10+2 Merit','≥ 55%','Stable'],
+      ['BBA','10+2 Merit','≥ 50%','Stable'],
+      ['B.Com (Hons.)','10+2 Merit','≥ 50%','Stable'],
+      ['BCA','10+2 (Maths/CS)','≥ 50%','Stable'],
+      ['B.Sc. (Agriculture)','10+2 (PCB/PCM)','≥ 50–55%','Stable'],
+      ['LLB (3-year)','Graduation Merit','≥ 45–50%','Stable'],
+      ['BA-LLB / BBA-LLB','10+2 Merit','≥ 50%','Stable'],
+      ['PhD (All Streams)','Entrance + Interview','University Qualifying Score','Varies']
+    ]
+  }
+};
+
+// ===================== FAQ DATA =====================
+const faqDefaults = {
+  adm_faqs: [
+    {q:'Is an entrance exam mandatory for admission at VGU?', a:'Entrance exams are required for B.Tech, MBA, Law, M.Tech, and PhD programs. Courses like BBA, BCA, and B.Com are mainly merit based.'},
+    {q:'Which entrance exams does VGU accept?', a:'VGU accepts JEE Main, VGUCET, CAT, MAT, CMAT, CLAT, NATA, and a university level test for PhD admissions.'},
+    {q:'When will the VGU 2026 academic session start?', a:'The academic session is expected to begin in July 2026, after counselling in June.'}
+  ],
+  crs_faqs: [
+    {q:'What courses are offered at VGU?', a:'VGU offers UG, PG, diploma, and PhD programs across engineering, management, law, and design.'},
+    {q:'What is the fee for BTech?', a:'It ranges between ₹1.5 lakh to ₹2.75 lakh per year.'},
+    {q:'What is MBA eligibility?', a:'Graduation with 50% marks.'},
+    {q:'Is an entrance exam required?', a:'Yes, JEE, CAT, MAT, or university-level exams are accepted.'}
+  ],
+  cam_faqs: [
+    {q:'What is the campus environment like at Vivekananda Global University?', a:'The campus of Vivekananda Global University offers a calm, organized, and academically focused environment. Located away from city noise, it promotes disciplined student life.'},
+    {q:'How are academics and learning facilities structured at VGU?', a:'Academics at VGU are supported by modern classrooms, well-equipped laboratories for hands-on practical learning, and a comprehensive library.'},
+    {q:'What facilities are available for hostel life and student activities?', a:'The university offers secure and comfortable hostel facilities with regular mess services. Students also have access to sports infrastructure, active student clubs, and various campus events.'}
+  ],
+  sch_faqs: [
+    {q:'Does Vivekananda Global University offer scholarships beyond academic merit?', a:'Yes. Along with merit-based scholarships, Vivekananda Global University provides need-based, category-specific, postgraduate, and special-needs scholarships.'},
+    {q:'What are the eligibility requirements for merit-based scholarships at VGU?', a:'Merit-based scholarships at VGU generally require students to maintain consistent academic performance. A CGPA of approximately 8.0 or above is expected.'},
+    {q:'Can a student apply for more than one scholarship in the same academic year?', a:'No. As per university guidelines, students are typically allowed to avail only one scholarship per academic year.'},
+    {q:'How and when can students apply for scholarships at VGU?', a:'Scholarship applications are generally submitted during the admission process or at the time of academic registration.'}
+  ],
+  pl_faqs: [
+    {q:'How does the placement process work at VGU Jaipur?', a:'Placements at VGU Jaipur follow a continuous and well-structured process that begins from the first year itself. The Training and Placement Cell supports students through semester-wise aptitude training, resume building sessions, communication skill development, and mock interviews.'},
+    {q:'What is the overall placement performance of VGU across programs?', a:'Vivekananda Global University records an average placement rate of approximately 75–80%, depending on the program and academic year.'},
+    {q:'What kind of salary packages can students expect at VGU?', a:'The highest salary packages offered to VGU students have reached around ₹18–20 LPA. Average salary packages generally range between ₹4.5–5.5 LPA.'},
+    {q:'Which recruiters commonly hire students from VGU Jaipur?', a:'VGU Jaipur attracts over 150 recruiters from diverse sectors including TCS, Infosys, Wipro, Accenture, and Capgemini.'}
+  ],
+  co_faqs: [
+    {q:'What is the expected B.Tech cut-off for VGU Jaipur in 2026?', a:'For the 2026 admission cycle, the expected B.Tech cut-off at VGU Jaipur is around 70–75% in Class 12 or approximately 65–70 JEE Main percentile for Computer Science Engineering.'},
+    {q:'Does the VGU cut-off remain the same every year?', a:'No. The cut-off at Vivekananda Global University varies each year depending on several factors, including the number of applicants, performance in entrance examinations, and availability of seats.'},
+    {q:'Are entrance exams mandatory for admission at VGU?', a:'For engineering programs, both Class 12 merit and JEE Main scores are considered. For non-technical programs, greater emphasis is placed on academic performance.'},
+    {q:'How can students improve their chances of meeting the cut-off at VGU?', a:'Students can improve their admission chances by applying early, maintaining consistent academic performance, and participating in later counselling rounds.'}
+  ],
+  fq_faqs: [
+    {q:'Can Vivekananda Global University attract the attention of students seeking to acquire skills-based education?', a:'Yes. Vivekananda Global University gives a lot of priority to skill- and application-oriented learning. Most of the programs incorporate practical laboratories, projects, workshops, internships, and industry exposure.'},
+    {q:'Does VGU accept students using multiple admissions cycles?', a:'Yes. There are numerous admission and counseling rounds at VGU. This offers flexibility to the students.'},
+    {q:'What is the strictness of attendance in Vivekananda Global University?', a:'VGU is a disciplined academic institution, and thus attendance is highly regarded. Nevertheless, the practice is not strictly controlled but somewhat liberal.'},
+    {q:'Do students have to do placements, or are they free to choose?', a:'All the eligible students are provided with placement support, although participation is not mandatory.'},
+    {q:'Does VGU assist the students who intend to take competitive exams or postgraduate studies?', a:'Yes. Students in VGU go with the degree in preparation for GATE, CAT, government examinations, judicial services, or advanced studies.'},
+    {q:'What sort of student life is it going to be at VGU?', a:'VGU is a calm, organized, and academic student life with sports, club opportunities, cultural events, and technical life opportunities.'},
+    {q:'Is Vivekananda Global University the right choice among the students who are not of Rajasthan origin?', a:'Yes. VGU accommodates students from several states in India. It is convenient for the outstation students through on-campus hostels, transport connectivity, and medical facilities.'}
+  ]
+};
+
+// ===================== INIT =====================
+function init() {
+  Object.keys(tableConfigs).forEach(key => renderTable(key));
+  Object.keys(faqDefaults).forEach(key => {
+    faqDefaults[key].forEach(f => addFaqWithData(key, f.q, f.a));
+  });
+}
+
+// ===================== TABLE FUNCTIONS =====================
+function renderTable(key) {
+  const cfg = tableConfigs[key];
+  if (!cfg) return;
+  const wrapper = document.getElementById(key + '_wrapper');
+  if (!wrapper) return;
+
+  let html = '<table><tr>';
+  cfg.cols.forEach(c => html += `<th>${c}</th>`);
+  html += '</tr>';
+  cfg.rows.forEach((row, ri) => {
+    html += '<tr>';
+    row.forEach((cell, ci) => {
+      html += `<td><input type="text" data-table="${key}" data-row="${ri}" data-col="${ci}" value="${cell.replace(/"/g,'&quot;')}"></td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</table>';
+  wrapper.innerHTML = html;
+
+  wrapper.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', e => {
+      tableConfigs[e.target.dataset.table].rows[e.target.dataset.row][e.target.dataset.col] = e.target.value;
+    });
+  });
+}
+
+function addRow(key) {
+  const cfg = tableConfigs[key];
+  if (!cfg) return;
+  cfg.rows.push(cfg.cols.map(() => ''));
+  renderTable(key);
+}
+
+function removeRow(key) {
+  const cfg = tableConfigs[key];
+  if (!cfg || cfg.rows.length === 0) return;
+  cfg.rows.pop();
+  renderTable(key);
+}
+
+// ===================== FAQ FUNCTIONS =====================
+let faqCounters = {};
+
+function addFaq(key) { addFaqWithData(key, '', ''); }
+
+function addFaqWithData(key, q, a) {
+  if (!faqCounters[key]) faqCounters[key] = 0;
+  const n = faqCounters[key]++;
+  const container = document.getElementById(key + '_container');
+  if (!container) return;
+
+  const div = document.createElement('div');
+  div.className = 'faq-item';
+  div.setAttribute('data-faq-id', n);
+  div.innerHTML = `
+    <div class="faq-item-header">
+      <span>FAQ ${n + 1}</span>
+      <button class="btn-small danger" onclick="removeFaq('${key}', ${n})">Remove</button>
+    </div>
+    <div class="faq-item-body">
+      <input type="text" placeholder="Question" value="${q.replace(/"/g,'&quot;')}" id="${key}_q_${n}">
+      <textarea placeholder="Answer" id="${key}_a_${n}">${a}</textarea>
+    </div>`;
+  container.appendChild(div);
+}
+
+function removeFaq(key, n) {
+  const el = document.querySelector(`#${key}_container [data-faq-id="${n}"]`);
+  if (el) el.remove();
+}
+
+function getFaqs(key) {
+  const container = document.getElementById(key + '_container');
+  if (!container) return [];
+  const items = container.querySelectorAll('.faq-item');
+  const result = [];
+  items.forEach(item => {
+    const id = item.getAttribute('data-faq-id');
+    const q = document.getElementById(`${key}_q_${id}`)?.value || '';
+    const a = document.getElementById(`${key}_a_${id}`)?.value || '';
+    if (q) result.push({q, a});
+  });
+  return result;
+}
+
+// ===================== HELPERS =====================
+function v(id) { return (document.getElementById(id)?.value || '').trim(); }
+
+function esc(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function makeList(text, bold=false) {
+  if (!text.trim()) return '';
+  return text.trim().split('\n').filter(l=>l.trim()).map(l => {
+    const line = esc(l.trim());
+    const colonIdx = line.indexOf(':');
+    if (bold && colonIdx > 0 && colonIdx < 40) {
+      const label = line.substring(0, colonIdx);
+      const rest = line.substring(colonIdx+1);
+      return `<li style="word-break:break-word;"><b>${label}:</b>${rest}</li>`;
+    }
+    return `<li style="word-break:break-word;">${line}</li>`;
+  }).join('\n        ');
+}
+
+function makeTable(key, extraStyle='') {
+  const cfg = tableConfigs[key];
+  if (!cfg || cfg.rows.length === 0) return '';
+  let html = `<div style="width:100%;overflow-x:auto;">\n<table style="width:100%;border-collapse:collapse;${extraStyle}">\n<tbody>\n`;
+  html += '<tr>' + cfg.cols.map(c=>`<th style="border:1px solid #e6e6e6;padding:10px;">${esc(c)}</th>`).join('') + '</tr>\n';
+  cfg.rows.forEach(row => {
+    html += '<tr>' + row.map(cell=>`<td style="border:1px solid #e6e6e6;padding:10px;word-break:break-word;">${esc(cell)}</td>`).join('') + '</tr>\n';
+  });
+  html += '</tbody>\n</table>\n</div>';
+  return html;
+}
+
+function makeFaqs(key) {
+  const faqs = getFaqs(key);
+  if (!faqs.length) return '';
+  return faqs.map(f => `
+  <details style="border:1px solid #e6e6e6;padding:15px;border-radius:1rem;margin-top:15px;">
+    <summary style="cursor:pointer;font-weight:600;line-height:1.5;word-spacing:normal;">${esc(f.q)}</summary>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;margin-top:10px;">${esc(f.a)}</p>
+  </details>`).join('');
+}
+
+// ===================== PAGE SWITCH =====================
+function switchPage(page) {
+  document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.page-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  event.currentTarget.classList.add('active');
+  document.getElementById('output-section').classList.remove('visible');
+}
+
+// ===================== GENERATE HTML =====================
+function generateHTML() {
+  const activePage = document.querySelector('.page-content.active');
+  const pageId = activePage.id.replace('page-','');
+  let html = '';
+
+  if (pageId === 'introduction') html = genIntroduction();
+  else if (pageId === 'highlights') html = genHighlights();
+  else if (pageId === 'admission') html = genAdmission();
+  else if (pageId === 'courses') html = genCourses();
+  else if (pageId === 'campus') html = genCampus();
+  else if (pageId === 'scholarship') html = genScholarship();
+  else if (pageId === 'placement') html = genPlacement();
+  else if (pageId === 'cutoff') html = genCutoff();
+  else if (pageId === 'faqs') html = genFaqs();
+
+  const out = document.getElementById('output-section');
+  const code = document.getElementById('output-code');
+  const fname = document.getElementById('output-filename');
+  fname.textContent = pageId + '.html';
+  code.textContent = html;
+  out.classList.add('visible');
+  out.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ===================== COPY =====================
+function copyHTML() {
+  const text = document.getElementById('output-code').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy HTML'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ===================== GENERATORS =====================
+
+function genIntroduction() {
+  const rankings = v('intro_rankings').split('\n').filter(l=>l.trim()).map(l => {
+    const esc_l = esc(l.trim());
+    const ci = esc_l.indexOf(':');
+    if (ci > 0 && ci < 60) {
+      return `<li style="word-break:break-word;"><b>${esc_l.substring(0,ci)}:</b>${esc_l.substring(ci+1)}</li>`;
+    }
+    return `<li style="word-break:break-word;">${esc_l}</li>`;
+  }).join('\n        ');
+
+  return `<h2 style="margin-bottom:20px;color:#222;">
+${esc(v('intro_title'))}
+</h2>
+
+<div style="border:1px solid #e6e6e6;border-radius:1rem;padding:20px;padding-left:clamp(15px,3vw,20px);padding-right:clamp(15px,3vw,20px);margin-bottom:40px;">
+    <h3 style="line-height:1.4;">About</h3>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('intro_about_p1'))}</p>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('intro_about_p2'))}</p>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">
+        <strong style="font-weight:bold;">${esc(v('intro_rankings_intro'))}</strong>
+    </p>
+    <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">
+        ${rankings}
+    </ul>
+</div>
+
+<div style="border:1px solid #e6e6e6;border-radius:1rem;padding:20px;padding-left:clamp(15px,3vw,20px);padding-right:clamp(15px,3vw,20px);margin-bottom:40px;">
+    <h3 style="line-height:1.4;">${esc(v('intro_title').replace('- Introduction',''))} – Overview</h3>
+
+    <div style="border:1px solid #e6e6e6;border-radius:1rem;padding:15px;margin-bottom:25px;">
+        <h4>Admission</h4>
+        <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('intro_adm_p'))}</p>
+        <strong style="font-weight:bold;">Admission Facts</strong>
+        <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">
+        ${makeList(v('intro_adm_list'), true)}
+        </ul>
+    </div>
+
+    <div style="border:1px solid #e6e6e6;border-radius:1rem;padding:15px;margin-bottom:25px;">
+        <h4>Campus</h4>
+        <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('intro_cam_p'))}</p>
+        <strong style="font-weight:bold;">Campus Facts</strong>
+        <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">
+        ${makeList(v('intro_cam_list'), true)}
+        </ul>
+    </div>
+
+    <div style="border:1px solid #e6e6e6;border-radius:1rem;padding:15px;margin-bottom:25px;">
+        <h4>Scholarship</h4>
+        <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('intro_sch_p'))}</p>
+        <strong style="font-weight:bold;">Scholarship Facts</strong>
+        <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">
+        ${makeList(v('intro_sch_list'), true)}
+        </ul>
+    </div>
+
+    <div style="border:1px solid #e6e6e6;border-radius:1rem;padding:15px;margin-bottom:25px;">
+        <h4>Placement</h4>
+        <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('intro_pl_p'))}</p>
+        <strong style="font-weight:bold;">Placement Facts (Indicative)</strong>
+        <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">
+        ${makeList(v('intro_pl_list'), true)}
+        </ul>
+    </div>
+
+    <div style="border:1px solid #e6e6e6;border-radius:1rem;padding:15px;">
+        <h4>Cut-Off</h4>
+        <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('intro_co_p'))}</p>
+        <strong style="font-weight:bold;">Cut-Off Facts</strong>
+        <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">
+        ${makeList(v('intro_co_list'), true)}
+        </ul>
+    </div>
+</div>`;
+}
+
+function genHighlights() {
+  return `<h2 style="color:#222;margin-bottom:20px;">${esc(v('hl_title'))}</h2>
+
+<div style="border:1px solid #e6e6e6;border-radius:1rem;padding:20px;margin-bottom:40px;">
+    <h3 style="margin-top:0;color:#333;">About</h3>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('hl_about'))}</p>
+</div>
+
+<div style="border:1px solid #e6e6e6;border-radius:1rem;padding:20px;margin-bottom:40px;">
+    <h3 style="margin-top:0;color:#333;">${esc(v('hl_title').replace('- Highlights',''))} - Major Highlights</h3>
+    ${makeTable('hl_table')}
+</div>
+
+<div style="border:1px solid #e6e6e6;border-radius:1rem;padding:20px;margin-bottom:40px;">
+    <h3 style="margin-top:0;color:#333;">What's New in VGU (New Institutional Highlights)?</h3>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('hl_new_p'))}</p>
+    <h4 style="margin-top:0;color:#333;">Key Current Highlights</h4>
+    <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">
+        ${makeList(v('hl_new_list'))}
+    </ul>
+</div>
+
+<div style="border:1px solid #e6e6e6;border-radius:1rem;padding:20px;margin-bottom:40px;">
+    <h3 style="margin-top:0;color:#333;">What's Going on at VGU (Campus Events and Activities)?</h3>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('hl_act_p'))}</p>
+    <h4 style="margin-top:0;color:#333;">Ongoing &amp; Recent Campus Activities (Indicative)</h4>
+    <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">
+        ${makeList(v('hl_act_list'))}
+    </ul>
+</div>
+
+<div style="border:1px solid #e6e6e6;border-radius:1rem;padding:20px;margin-bottom:40px;">
+    <h3 style="margin-top:0;color:#333;">Institutional Growth and Vision</h3>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('hl_vision'))}</p>
+</div>`;
+}
+
+function genAdmission() {
+  return `<style>html{scroll-behavior:smooth;}summary::-webkit-details-marker{display:none;}</style>
+
+<h2 style="margin-bottom:20px;color:#222;">${esc(v('adm_title'))}</h2>
+
+<div style="border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('adm_p1'))}</p>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('adm_p2'))}</p>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('adm_p3'))}</p>
+</div>
+
+<div id="highlights" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3>Admission Highlights 2026</h3>
+    ${makeTable('adm_highlights_table')}
+</div>
+
+<div id="courses" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3>Courses Offered at VGU</h3>
+    <h4>VGU is a provider of academic programs in a wide range of fields including:</h4>
+    <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">
+        ${makeList(v('adm_courses_list'))}
+    </ul>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('adm_courses_p'))}</p>
+</div>
+
+<div id="criteria" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3>Programs, Eligibility &amp; Selection Criteria</h3>
+    <h4 style="margin-top:25px;">Undergraduate (UG) Programs</h4>
+    ${makeTable('adm_ug_table')}
+    <h4>Postgraduate (PG) Programs</h4>
+    ${makeTable('adm_pg_table')}
+    <h4>Doctoral (PhD) Programs</h4>
+    ${makeTable('adm_phd_table')}
+</div>
+
+<div id="dates" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3>Important Dates</h3>
+    ${makeTable('adm_dates_table')}
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;margin-top:12px;"><b>Note:</b> ${esc(v('adm_dates_note'))}</p>
+</div>
+
+<div id="fees" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3>Courses, Fees &amp; Key Details</h3>
+    ${makeTable('adm_fees_table')}
+</div>
+
+<div id="apply" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3>How to Apply</h3>
+    <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">
+        ${makeList(v('adm_apply'))}
+    </ul>
+</div>
+
+<div id="vgucet" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3>VGUCET</h3>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('adm_vgucet_p1'))}</p>
+    <h4>Key Details of VGUCET</h4>
+    <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">
+        ${makeList(v('adm_vgucet_list'), true)}
+    </ul>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('adm_vgucet_p2'))}</p>
+</div>
+
+<div id="faq" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;">
+    <h3 style="line-height:1.4;">FAQs</h3>
+    ${makeFaqs('adm_faqs')}
+</div>`;
+}
+
+function genCourses() {
+  return `<style>html{scroll-behavior:smooth;}summary::-webkit-details-marker{display:none;}</style>
+
+<h2 style="margin-bottom:20px;color:#222;line-height:1.3;">${esc(v('crs_title'))}</h2>
+
+<div style="border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;font-size:clamp(14px,2vw,16px);line-height:1.7;">
+    <p style="line-height:1.7;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('crs_intro'))}</p>
+</div>
+
+<div id="overview" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;font-size:clamp(14px,2vw,16px);line-height:1.7;">
+    <h3 style="line-height:1.4;">${esc(v('crs_title'))} Overview</h3>
+    <ul style="padding-left:18px;line-height:1.7;word-spacing:normal;">
+        <li style="word-break:break-word;"><strong>Total Programs:</strong> ${esc(v('crs_total'))}</li>
+        <li style="word-break:break-word;"><strong>Fee Range:</strong> ${esc(v('crs_fee_range'))}</li>
+        <li style="word-break:break-word;"><strong>Streams:</strong> ${esc(v('crs_streams'))}</li>
+    </ul>
+</div>
+
+<div id="btech" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;font-size:clamp(14px,2vw,16px);line-height:1.7;">
+    <h3 style="line-height:1.4;">Vivekananda Global University B.Tech Courses</h3>
+    <ul style="padding-left:18px;line-height:1.7;word-spacing:normal;">${makeList(v('crs_btech_bullets'))}</ul>
+    ${makeTable('crs_btech_table')}
+</div>
+
+<div id="mba" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;font-size:clamp(14px,2vw,16px);line-height:1.7;">
+    <h3 style="line-height:1.4;">Vivekananda Global University MBA Courses</h3>
+    <ul style="padding-left:18px;line-height:1.7;word-spacing:normal;">${makeList(v('crs_mba_bullets'))}</ul>
+    ${makeTable('crs_mba_table')}
+</div>
+
+<div id="bsc" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;font-size:clamp(14px,2vw,16px);line-height:1.7;">
+    <h3 style="line-height:1.4;">Vivekananda Global University B.Sc Courses</h3>
+    <ul style="padding-left:18px;line-height:1.7;word-spacing:normal;">${makeList(v('crs_bsc_bullets'))}</ul>
+    ${makeTable('crs_bsc_table')}
+</div>
+
+<div id="design" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;font-size:clamp(14px,2vw,16px);line-height:1.7;">
+    <h3 style="line-height:1.4;">VGU B.Des and M.Des Courses</h3>
+    <ul style="padding-left:18px;line-height:1.7;word-spacing:normal;">${makeList(v('crs_design_bullets'))}</ul>
+    ${makeTable('crs_design_table')}
+</div>
+
+<div id="barch" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;font-size:clamp(14px,2vw,16px);line-height:1.7;">
+    <h3 style="line-height:1.4;">VGU B.Arch Course</h3>
+    <ul style="padding-left:18px;line-height:1.7;word-spacing:normal;">${makeList(v('crs_barch_bullets'))}</ul>
+    ${makeTable('crs_barch_table')}
+</div>
+
+<div id="allcourses" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;font-size:clamp(14px,2vw,16px);line-height:1.7;">
+    <h3 style="line-height:1.4;">All Courses, Fees, Duration &amp; Eligibility</h3>
+    ${makeTable('crs_all_table')}
+</div>
+
+<div id="faq" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;font-size:clamp(14px,2vw,16px);line-height:1.7;">
+    <h3 style="line-height:1.4;">FAQs</h3>
+    ${makeFaqs('crs_faqs')}
+</div>`;
+}
+
+function genCampus() {
+  const sections = [
+    {id:'classroom', title:'Classroom, Laboratories and Daily Academics', paras:[v('cam_class_p1'),v('cam_class_p2'),v('cam_class_p3'),v('cam_class_p4')]},
+    {id:'beyond', title:'Learning Beyond the Walls of the Classroom', paras:[v('cam_beyond_p1'),v('cam_beyond_p2')]},
+    {id:'hostel', title:'Hostel Life at VGU', paras:[v('cam_hostel_p1'),v('cam_hostel_p2'),v('cam_hostel_p3')]},
+    {id:'food', title:'Food, Breaks and Comforts of Everyday Life', paras:[v('cam_food_p')]},
+    {id:'sports', title:'Sports, Fitness, and Free Time', paras:[v('cam_sports_p')]},
+    {id:'clubs', title:'Clubs/Events/ Campus Energy', paras:[v('cam_clubs_p1'),v('cam_clubs_p2')]},
+    {id:'safety', title:'Be safe, Supportable, and Sustainable', paras:[v('cam_safety_p')]},
+    {id:'takeaway', title:'What Students Take Away', paras:[v('cam_takeaway_p')]}
+  ];
+
+  const sectionHTML = sections.map(s => `
+<div id="${s.id}" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3>${esc(s.title)}</h3>
+    ${s.paras.map(p=>`<p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(p)}</p>`).join('\n    ')}
+</div>`).join('\n');
+
+  return `<style>html{scroll-behavior:smooth;}summary::-webkit-details-marker{display:none;}</style>
+
+<h2 style="margin-bottom:20px;color:#222;line-height:1.3;">${esc(v('cam_title'))}</h2>
+
+<div style="border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('cam_intro_p1'))}</p>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('cam_intro_p2'))}</p>
+</div>
+${sectionHTML}
+<div id="faq" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Frequently Asked Questions (FAQs)</h3>
+    ${makeFaqs('cam_faqs')}
+</div>`;
+}
+
+function genScholarship() {
+  return `<style>html{scroll-behavior:smooth;}summary::-webkit-details-marker{display:none;}</style>
+
+<h2 style="margin-bottom:20px;color:#222;line-height:1.3;">${esc(v('sch_title'))}</h2>
+
+<div style="border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;">
+    <p style="line-height:1.7;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('sch_intro'))}</p>
+</div>
+
+<div id="merit" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Merit-Based Scholarships</h3>
+    <p style="line-height:1.7;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('sch_merit_p'))}</p>
+    <strong style="font-weight:bold;">In concise terms:</strong>
+    <ul style="padding-left:18px;line-height:1.7;word-spacing:normal;">${makeList(v('sch_merit_list'))}</ul>
+</div>
+
+<div id="need" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Need Based (Means) Scholarships</h3>
+    <p style="line-height:1.7;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('sch_need_p'))}</p>
+    <strong style="font-weight:bold;">How this usually operates:</strong>
+    <ul style="padding-left:18px;line-height:1.7;word-spacing:normal;">${makeList(v('sch_need_list'))}</ul>
+</div>
+
+<div id="category" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Category-Specific Scholarships</h3>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('sch_cat_p'))}</p>
+    <strong style="font-weight:bold;">Support may be available for:</strong>
+    <ul style="padding-left:18px;line-height:1.7;word-spacing:normal;">${makeList(v('sch_cat_list'))}</ul>
+</div>
+
+<div id="special" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Scholarships For Special Needs Students</h3>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('sch_special_p'))}</p>
+</div>
+
+<div id="pg" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Postgraduate Scholarships - Promoting Advanced Learning</h3>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('sch_pg_p'))}</p>
+    <strong style="font-weight:bold;">Key points:</strong>
+    <ul style="padding-left:18px;line-height:1.7;word-spacing:normal;">${makeList(v('sch_pg_list'))}</ul>
+</div>
+
+<div id="overview" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Scholarship Overview</h3>
+    ${makeTable('sch_overview_table')}
+</div>
+
+<div id="process" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">The Application Process &amp; Eligibility</h3>
+    <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">${makeList(v('sch_process'))}</ul>
+</div>
+
+<div id="faq" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:clamp(15px,3vw,20px);border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Frequently Asked Questions (FAQs)</h3>
+    ${makeFaqs('sch_faqs')}
+</div>`;
+}
+
+function genPlacement() {
+  const recruiters = v('pl_recruiters').split('\n').filter(l=>l.trim()).map(l => {
+    const esc_l = esc(l.trim());
+    const ci = esc_l.indexOf(':');
+    if (ci > 0 && ci < 40) {
+      return `<li style="word-break:break-word;"><strong>${esc_l.substring(0,ci)}:</strong>${esc_l.substring(ci+1)}</li>`;
+    }
+    return `<li style="word-break:break-word;">${esc_l}</li>`;
+  }).join('\n    ');
+
+  return `<style>html{scroll-behavior:smooth;}summary::-webkit-details-marker{display:none;}</style>
+
+<h2 style="margin-bottom:20px;color:#222;line-height:1.3;">${esc(v('pl_title'))}</h2>
+
+<div style="border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('pl_intro_p1'))}</p>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('pl_intro_p2'))}</p>
+</div>
+
+<div id="rankings" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Rankings</h3>
+    ${makeTable('pl_rankings_table')}
+</div>
+
+<div id="placement-overview" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Placement Overview</h3>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('pl_overview_p1'))}</p>
+    <b>To equip the students to an appropriate subject, at the Placement Cell following elements are administered semester wise:</b>
+    <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">${makeList(v('pl_overview_list'))}</ul>
+</div>
+
+<div id="recent-placement-highlights" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Recent Placement Highlights</h3>
+    ${makeTable('pl_highlights_table')}
+</div>
+
+<div id="placement-trends" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Placement Trends</h3>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('pl_trends_p1'))}</p>
+    ${makeTable('pl_trends_table')}
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('pl_trends_p2'))}</p>
+</div>
+
+<div id="average-packages" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Average Packages by Program</h3>
+    ${makeTable('pl_avg_table')}
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('pl_avg_p'))}</p>
+</div>
+
+<div id="branch-wise-performance" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Branch Wise Placement Performance</h3>
+    ${makeTable('pl_branch_table')}
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('pl_branch_p'))}</p>
+</div>
+
+<div id="top-recruiters" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Top Recruiters</h3>
+    <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">
+    ${recruiters}
+    </ul>
+</div>
+
+<div id="student-takeaways" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">What Students Tend to Typically Take Away</h3>
+    <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">${makeList(v('pl_takeaways'))}</ul>
+</div>
+
+<div id="faq" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Frequently Asked Questions (FAQs)</h3>
+    ${makeFaqs('pl_faqs')}
+</div>`;
+}
+
+function genCutoff() {
+  return `<style>html{scroll-behavior:smooth;}summary::-webkit-details-marker{display:none;}</style>
+
+<h2 style="margin-bottom:20px;color:#222;line-height:1.3;">${esc(v('co_title'))}</h2>
+
+<div style="border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('co_intro_p1'))}</p>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('co_intro_p2'))}</p>
+</div>
+
+<div id="cutoff2026" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">B.Tech Cut-Off 2026 (Expected)</h3>
+    ${makeTable('co_btech_table')}
+</div>
+
+<div id="major-cutoff" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3>Vivekananda Global University Jaipur – All Major Course Cutoff Trends</h3>
+    ${makeTable('co_major_table')}
+</div>
+
+<div id="factors" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Factors That Drive the VGU Cut-Off</h3>
+    <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">${makeList(v('co_factors'))}</ul>
+</div>
+
+<div id="insights" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Admission Insights for Students</h3>
+    <ul style="padding-left:20px;line-height:1.6;word-spacing:normal;">${makeList(v('co_insights'))}</ul>
+</div>
+
+<div id="finalnote" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="line-height:1.4;">Final Note</h3>
+    <p style="line-height:1.6;word-spacing:normal;text-align:left;word-break:break-word;">${esc(v('co_final'))}</p>
+</div>
+
+<div id="faq" style="scroll-margin-top:30vh;border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3>Frequently Asked Questions (FAQs)</h3>
+    ${makeFaqs('co_faqs')}
+</div>`;
+}
+
+function genFaqs() {
+  return `<h2 style="margin-bottom:20px;color:#222;line-height:1.3;">${esc(v('fq_title'))}</h2>
+
+<div style="border:1px solid #e6e6e6;padding:20px;border-radius:1rem;margin-bottom:40px;">
+    <h3 style="margin-bottom:10px;line-height:1.4;">Frequently Asked Questions (FAQs)</h3>
+    ${makeFaqs('fq_faqs')}
+</div>`;
+}
+
+// ===================== START =====================
+init();
+</script>
+</body>
+</html>
