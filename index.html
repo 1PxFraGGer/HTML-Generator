@@ -275,6 +275,68 @@
   .btn-small:hover { background: var(--bg); border-color: #ccc; }
   .btn-small.danger { color: #c0392b; border-color: #f5c6c6; }
   .btn-small.danger:hover { background: #fef2f2; }
+  .btn-small.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-small.primary:hover { background: #0028d4; border-color: #0028d4; }
+
+  /* BULK FILL */
+  .bulk-fill-box {
+    background: #f8f8ff;
+    border: 1.5px dashed #b0b8ff;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .bulk-fill-box .bulk-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bulk-fill-box .bulk-hint {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .bulk-fill-box textarea {
+    width: 100%;
+    min-height: 70px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid #c5caff;
+    border-radius: 6px;
+    padding: 8px 10px;
+    resize: vertical;
+    line-height: 1.6;
+  }
+  .bulk-fill-box textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(26,60,255,0.08);
+  }
+  .bulk-fill-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    align-items: center;
+  }
+  .bulk-status {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--success);
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .bulk-status.show { opacity: 1; }
 
   /* FAQ EDITOR */
   .faq-item {
@@ -1589,6 +1651,25 @@ function renderTable(key) {
   const wrapper = document.getElementById(key + '_wrapper');
   if (!wrapper) return;
 
+  // Inject bulk-fill UI if not already present
+  const bulkId = 'bulk_box_' + key;
+  if (!document.getElementById(bulkId)) {
+    const colHint = cfg.cols.join(' | ');
+    const bulkBox = document.createElement('div');
+    bulkBox.id = bulkId;
+    bulkBox.className = 'bulk-fill-box';
+    bulkBox.innerHTML = `
+      <div class="bulk-label">⚡ Bulk Paste &amp; Auto Fill</div>
+      <div class="bulk-hint">Paste rows below — use Tab, pipe (|) or double-space to separate columns:<br><strong>${colHint}</strong></div>
+      <textarea id="bulk_${key}" placeholder="Paste data here, one row per line..."></textarea>
+      <div class="bulk-fill-actions">
+        <button class="btn-small primary" onclick="bulkFill('${key}')">Auto Fill Table</button>
+        <button class="btn-small danger" onclick="clearTable('${key}')">Clear All</button>
+        <span class="bulk-status" id="bulk_status_${key}"></span>
+      </div>`;
+    wrapper.parentNode.insertBefore(bulkBox, wrapper);
+  }
+
   let html = '<table><tr>';
   cfg.cols.forEach(c => html += `<th>${c}</th>`);
   html += '</tr>';
@@ -1620,6 +1701,55 @@ function removeRow(key) {
   const cfg = tableConfigs[key];
   if (!cfg || cfg.rows.length === 0) return;
   cfg.rows.pop();
+  renderTable(key);
+}
+
+// ===================== BULK FILL =====================
+function bulkFill(key) {
+  const cfg = tableConfigs[key];
+  if (!cfg) return;
+  const textarea = document.getElementById('bulk_' + key);
+  if (!textarea) return;
+  const raw = textarea.value.trim();
+  if (!raw) { alert('Please paste some data first.'); return; }
+
+  const numCols = cfg.cols.length;
+  const lines = raw.split('\n').filter(l => l.trim());
+  let added = 0;
+
+  lines.forEach(line => {
+    let parts;
+    if (line.includes('\t')) {
+      parts = line.split('\t').map(p => p.trim());
+    } else if (line.includes('|')) {
+      parts = line.split('|').map(p => p.trim()).filter(p => p);
+    } else {
+      parts = line.trim().split(/\s{2,}/);
+    }
+    while (parts.length < numCols) parts.push('');
+    if (parts.length > numCols) {
+      parts = [...parts.slice(0, numCols - 1), parts.slice(numCols - 1).join(' ')];
+    }
+    cfg.rows.push(parts.slice(0, numCols));
+    added++;
+  });
+
+  renderTable(key);
+  textarea.value = '';
+
+  const status = document.getElementById('bulk_status_' + key);
+  if (status) {
+    status.textContent = '+ ' + added + ' row' + (added !== 1 ? 's' : '') + ' added';
+    status.classList.add('show');
+    setTimeout(() => status.classList.remove('show'), 3000);
+  }
+}
+
+function clearTable(key) {
+  const cfg = tableConfigs[key];
+  if (!cfg) return;
+  if (!confirm('Clear all rows in this table?')) return;
+  cfg.rows = [];
   renderTable(key);
 }
 
